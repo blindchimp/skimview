@@ -14,7 +14,16 @@ set -e
 # ---------------------------------------------------------------------------
 # Configuration defaults
 # ---------------------------------------------------------------------------
-QT_PATH="${QT_PATH:-$HOME/Qt/6.11.1/gcc_64}"
+QT_PATH="${QT_PATH:-$HOME/Qt/6.12.1/gcc_64}"
+# Prefer the CMake bundled with the Qt installation being built against.
+QT_ROOT="$(dirname "$(dirname "$QT_PATH")")"
+if [ -x "$QT_ROOT/Tools/CMake/bin/cmake" ]; then
+    CMAKE="$QT_ROOT/Tools/CMake/bin/cmake"
+elif [ -x "$QT_PATH/bin/qt-cmake" ]; then
+    CMAKE="$QT_PATH/bin/qt-cmake"
+else
+    CMAKE="cmake"
+fi
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="/tmp/skimview-build"
 APPDIR="$BUILD_DIR/AppDir"
@@ -102,9 +111,9 @@ export PATH="$QT_PATH/bin:$PATH"
 check_deps() {
     local missing=0
 
-    if ! command -v cmake &>/dev/null; then
+    if ! command -v "$CMAKE" &>/dev/null; then
         echo "Error: cmake is not installed."
-        echo "  Install: sudo apt install cmake"
+        echo "  Install it via the Qt Maintenance Tool, or: sudo apt install cmake"
         missing=1
     fi
 
@@ -198,7 +207,7 @@ if [ "$SKIP_BUILD" = false ]; then
     echo "=========================================="
     echo "Configuring with CMake..."
     echo "=========================================="
-    cmake -S "$PROJECT_DIR" -B "$BUILD_DIR" \
+    "$CMAKE" -S "$PROJECT_DIR" -B "$BUILD_DIR" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_PREFIX_PATH="$QT_PATH" \
         -GNinja
@@ -207,7 +216,7 @@ if [ "$SKIP_BUILD" = false ]; then
     echo "=========================================="
     echo "Building..."
     echo "=========================================="
-    cmake --build "$BUILD_DIR" --parallel
+    "$CMAKE" --build "$BUILD_DIR" --parallel
 else
     echo "Skipping build (--skip-build). Using existing binaries in $BUILD_DIR"
 fi
