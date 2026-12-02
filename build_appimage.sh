@@ -14,7 +14,8 @@ set -e
 # ---------------------------------------------------------------------------
 # Configuration defaults
 # ---------------------------------------------------------------------------
-QT_PATH="${QT_PATH:-$HOME/Qt/6.12.1/gcc_64}"
+QT_VERSION="6.12.1"
+QT_PATH="${QT_PATH:-$HOME/Qt/${QT_VERSION}/gcc_64}"
 # Prefer the CMake bundled with the Qt installation being built against.
 QT_ROOT="$(dirname "$(dirname "$QT_PATH")")"
 if [ -x "$QT_ROOT/Tools/CMake/bin/cmake" ]; then
@@ -49,7 +50,7 @@ Options:
   --help              Show this help message
 
 Environment variables:
-  QT_PATH             Path to Qt installation (default: $HOME/Qt/6.11.1/gcc_64)
+  QT_PATH             Path to Qt installation (default: $HOME/Qt/${QT_VERSION}/gcc_64)
   LINUXDEPLOY_PATH    Path to linuxdeploy (auto-downloaded if not set)
 EOF
     exit 0
@@ -130,7 +131,7 @@ check_deps() {
     fi
 
     if [ ! -f "$QT_PATH/lib/cmake/Qt6/Qt6Config.cmake" ]; then
-        echo "Error: Qt 6.11.1 not found at $QT_PATH"
+        echo "Error: Qt $QT_VERSION not found at $QT_PATH"
         echo "  Install from: https://www.qt.io/download-qt-installer"
         echo "  Or set QT_PATH to your Qt installation"
         missing=1
